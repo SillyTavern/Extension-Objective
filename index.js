@@ -198,9 +198,33 @@ function setCurrentTask(taskId = null, skipSave = false) {
         console.info('No current task');
     }
 
+    updateStatusLine();
+
     // Save state if not skipping
     if (!skipSave) {
         saveState();
+    }
+}
+
+function togglePopout() {
+    $('#objectiveExtensionPopoutButton').trigger('click');
+}
+
+// Keep the current task in view above the chat input, unless tasks are hidden.
+// SillyTavern versions without status lines ignore this.
+function updateStatusLine() {
+    const { statusLines } = getContext();
+    const text = currentTask?.description?.trim();
+
+    if (text && !$('#objective-hide-tasks').prop('checked')) {
+        statusLines?.set(MODULE_NAME, {
+            label: 'Objective',
+            text: text,
+            icon: 'fa-list-check',
+            run: togglePopout,
+        });
+    } else {
+        statusLines?.remove(MODULE_NAME);
     }
 }
 
@@ -730,6 +754,7 @@ function onGenerateFrequencyInput() {
 
 function onHideTasksInput() {
     $('#objective-tasks').prop('hidden', $('#objective-hide-tasks').prop('checked'));
+    updateStatusLine();
     saveState();
 }
 
