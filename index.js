@@ -241,12 +241,9 @@ class ObjectiveTask {
         this.children = [];
         this.completed = completed;
 
-        // Generate a new ID if none specified
-        if (id == undefined) {
-            this.id = getHighestTaskIdRecurse(taskTree) + 1;
-        } else {
-            this.id = id;
-        }
+        // Generate a new ID if none specified, or if it is not a number
+        const savedId = Number.parseInt(id);
+        this.id = Number.isNaN(savedId) ? getHighestTaskIdRecurse(taskTree) + 1 : savedId;
     }
 
     // Accepts optional index. Defaults to adding to end of list.
@@ -305,7 +302,7 @@ class ObjectiveTask {
         const template = `
         <div id="objective-task-label-${this.id}" class="flex1 checkbox_label alignItemsCenter">
             <input id="objective-task-complete-${this.id}" type="checkbox">
-            <span class="text_pole objective-task" style="display: block" id="objective-task-description-${this.id}" contenteditable>${this.description}</span>
+            <span class="text_pole objective-task" style="display: block" id="objective-task-description-${this.id}" contenteditable></span>
             <div id="objective-task-delete-${this.id}" class="objective-task-button fa-solid fa-xmark fa-fw fa-lg" title="Delete Task"></div>
             <div id="objective-task-add-${this.id}" class="objective-task-button fa-solid fa-plus fa-fw fa-lg" title="Add Task"></div>
             <div id="objective-task-add-branch-${this.id}" class="objective-task-button fa-solid fa-code-fork fa-fw fa-lg" title="Branch Task"></div>
@@ -319,6 +316,7 @@ class ObjectiveTask {
 
         this.completedCheckbox = $(`#objective-task-complete-${this.id}`);
         this.descriptionSpan = $(`#objective-task-description-${this.id}`);
+        this.descriptionSpan.text(this.description);
         this.addButton = $(`#objective-task-add-${this.id}`);
         this.deleteButton = $(`#objective-task-delete-${this.id}`);
         this.taskHtml = $(`#objective-task-label-${this.id}`);
